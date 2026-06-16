@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja Interativa - Hua Cheng Bot</title>
+    <style>
+        /* Importação da Fonte */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', 'Comic Sans MS', sans-serif;
+        }
+
+        body {
+            background-color: #0d0d0d;
+            color: #ffffff;
+            padding-bottom: 60px;
+        }
+
+        /* Banner da Loja - Ajustado para cobrir a tela inteira */
+        .banner-container {
+            width: 100%;
+            height: 320px;
+            background-image: linear-gradient(rgba(0,0,0,0.2), rgba(13,13,13,1)), url('https://kommodo.ai/i/dPMTq375bo3wN6J08DSC');
+            background-repeat: no-repeat;
+            background-position: center 25%;
+            background-size: 100% 100%;
+            position: relative;
+            border-bottom: 5px solid #ff1a1a;
+        }
+
+        /* Perfil da Loja */
+        .profile-section {
+            max-width: 800px;
+            margin: -70px auto 30px auto;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .avatar {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 5px solid #ff1a1a;
+            box-shadow: 0 0 25px rgba(255, 26, 26, 0.7);
+            object-fit: cover;
+            background-color: #1a1a1a;
+        }
+
+        .bot-name {
+            font-size: 2.5rem;
+            color: #ff1a1a;
+            margin-top: 10px;
+            text-shadow: 2px 2px 0px #000;
+            font-weight: 700;
+        }
+
+        .bot-status {
+            font-size: 1.1rem;
+            color: #cccccc;
+            margin-bottom: 20px;
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Abas de Categorias */
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            background-color: #141414;
+            color: #fff;
+            border: 3px solid #222;
+            padding: 12px 26px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn.active, .category-btn:hover {
+            background-color: #ff1a1a;
+            border-color: #ff1a1a;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 26, 26, 0.5);
+        }
+
+        /* Vitrine de Produtos */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: #141414;
+            border: 3px solid #222;
+            border-radius: 25px;
+            padding: 22px;
+            text-align: center;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-card:hover {
+            border-color: #ff1a1a;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 26, 26, 0.3);
+        }
+
+        .product-icon {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+        }
+
+        .product-title {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .product-price {
+            font-size: 1.7rem;
+            color: #ff1a1a;
+            margin: 15px 0;
+            font-weight: 700;
+        }
+
+        .add-to-cart-btn {
+            background-color: #ff1a1a;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #cc0000;
+        }
+
+        /* Painel do Carrinho */
+        .checkout-container {
+            display: none;
+            background-color: #141414;
+            border: 4px solid #ff1a1a;
+            border-radius: 25px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 0 30px rgba(255, 26, 26, 0.4);
+        }
+
+        .checkout-title {
+            font-size: 2rem;
+            color: #ff1a1a;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #222;
+            padding-bottom: 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid #222;
+            font-size: 1.1rem;
+        }
+
+        .cart-item-remove {
+            background: none;
+            border: none;
+            color: #ff1a1a;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .cart-total {
+            font-size: 1.8rem;
+            text-align: right;
+            margin: 25px 0;
+            font-weight: 700;
+            color: #ff1a1a;
+        }
+
+        /* Chave PIX e Checkout */
+        .payment-info {
+            background-color: #0d0d0d;
+            border: 3px dashed #ff1a1a;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .pix-key-box {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00ffcc;
+            word-break: break-all;
+            border: 2px solid #333;
+        }
+
+        .copy-btn {
+            background-color: #333;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .copy-btn:hover {
+            background-color: #444;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            background-color: #1a1a1a;
+            border: 3px solid #333;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            margin-bottom: 25px;
+        }
+
+        .input-field:focus {
+            border-color: #ff1a1a;
+            outline: none;
+        }
+
+        .submit-order-btn {
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .submit-order-btn:hover {
+            background-color: #1ebd57;
+            transform: scale(1.02);
+        }
+
+        .footer-credits {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .footer-credits span {
+            color: #ff1a1a;
+        }
+
+        .cart-badge-fixed {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #ff1a1a;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 20px rgba(255,26,26,0.6);
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="width: 100vw; height: 350px; background: linear-gradient(rgba(0,0,0,0.2), rgba(13,13,13,1)), url('https://kommodo.ai/i/dPMTq375bo3wN6J08DSC') no-repeat center center; background-size: 100% 100%; border-bottom: 5px solid #ff1a1a; margin-left: calc(-50vw + 50%); position: relative; left: 50%;"></div>
+<img src=""
+    <div class="profile-section">
+        <img src="perfil.jpg.jpeg" class="avatar" alt="Hua Cheng">
+        <h1 class="bot-name">Hua Cheng Shop 💶</h1>
+        <p class="bot-status">Escolha os serviços, realize o PIX e envie o comprovante de forma prática!</p>
+    </div>
+
+    <div class="container">
+        <div class="categories">
+            <button class="category-btn active" onclick="filterCategory('all')">✨ Todos os Itens</button>
+            <button class="category-btn" onclick="filterCategory('divulgacao')">📢 Divulgações</button>
+            <button class="category-btn" onclick="filterCategory('numeros')">🏯 Números Virtuais</button>
+            <button class="category-btn" onclick="filterCategory('metodos')">🧧 Métodos Secretos</button>
+        </div>
+
+        <div class="products-grid" id="products-container"></div>
+
+        <div class="checkout-container" id="checkout-section">
+            <h2 class="checkout-title">🛒 Seu Carrinho de Compras</h2>
+            <div id="cart-items-list"></div>
+            
+            <div class="cart-total" id="cart-total-price">Total: R$ 0,00</div>
+
+            <div class="payment-info">
+                <h3>💠 Efetue o Pagamento via PIX</h3>
+                <p>Copie nossa chave oficial abaixo:</p>
+                <div class="pix-key-box" id="pix-key">yumekobotdivul@gmail.com</div>
+                <button class="copy-btn" onclick="copyPixKey()">Copiar Chave PIX</button>
+                
+                <h3 style="margin-top: 30px;">2️⃣ Seu Nome / Nickname</h3>
+                <input type="text" id="user-name" class="input-field" placeholder="Ex: @SeuNick ou Seu Nome" required>
+
+                <h3>3️⃣ Envie o Comprovante</h3>
+                <p style="font-size: 0.95rem; color: #aaa; margin-bottom: 20px;">Você será redirecionado para o WhatsApp do Bot com os dados do pedido prontos para enviar junto com o print do comprovante!</p>
+                
+                <button class="submit-order-btn" onclick="finalizeOrder()">
+                    🚀 Enviar Pedido + Comprovante no WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-badge-fixed" id="floating-cart" onclick="scrollToCheckout()">
+        <span>🛒</span> <span id="floating-cart-count">0 itens</span>
+    </div>
+
+    <div class="footer-credits">
+        Site criado por: <span>ViviWebs</span>🌸
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, category: 'divulgacao', title: '📢 Divulgação - 1 Dia', price: 1.00, icon: '🗓️' },
+            { id: 2, category: 'divulgacao', title: '📢 Divulgação - 2 Dias', price: 1.50, icon: '&nbsp;📆' },
+            { id: 3, category: 'divulgacao', title: '📢 Divulgação - 3 Dias', price: 2.50, icon: '⏳' },
+            { id: 4, category: 'divulgacao', title: '📢 Divulgação - 1 Semana (7 dias)', price: 5.50, icon: '🚀' },
+            { id: 5, category: 'divulgacao', title: '📢 Divulgação - 2 Semanas (15 dias)', price: 8.00, icon: '🔥' },
+            { id: 6, category: 'divulgacao', title: '📢 Divulgação - 1 Mês (30 dias)', price: 12.00, icon: '👑' },
+            { id: 7, category: 'numeros', title: '🏯 Número Virtual Internacional', price: 13.00, icon: '🌐' },
+            { id: 8, category: 'numeros', title: '🏯 Número Virtual Brasileiro', price: 18.00, icon: '🇧🇷' },
+            { id: 9, category: 'metodos', title: '🧧 Método: Conseguir Seguidores', price: 10.00, icon: '📈' },
+            { id: 10, category: 'metodos', title: '🧧 Método: Conseguir Números Fakes', price: 10.00, icon: '⚙️' }
+        ];
+
+        let cart = [];
+
+        function renderProducts(filter = 'all') {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+
+            filtered.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="product-icon">${product.icon}</div>
+                        <h3 class="product-title">${product.title}</h3>
+                    </div>
+                    <div>
+                        <div class="product-price">R$ ${product.price.toFixed(2).replace('.', ',')}</div>
+                        <button class="add-to-cart-btn" onclick="addToCart(${product.id})">Adicionar 🛒</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterCategory(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            if(event && event.target) event.target.classList.add('active');
+            renderProducts(category);
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCart();
+            document.getElementById('checkout-section').style.display = 'block';
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+            if(cart.length === 0) {
+                document.getElementById('checkout-section').style.display = 'none';
+            }
+        }
+
+        function updateCart() {
+            const listContainer = document.getElementById('cart-items-list');
+            listContainer.innerHTML = '';
+            let total = 0;
+            let totalItems = 0;
+
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                totalItems += item.quantity;
+
+                const itemRow = document.createElement('div');
+                itemRow.className = 'cart-item';
+                itemRow.innerHTML = `
+                    <div><strong>${item.title}</strong> (x${item.quantity})</div>
+                    <div>
+                        <span>R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}</span>
+                        <button class="cart-item-remove" onclick="removeFromCart(${item.id})">❌</button>
+                    </div>
+                `;
+                listContainer.appendChild(itemRow);
+            });
+
+            document.getElementById('cart-total-price').innerText = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
+            document.getElementById('floating-cart-count').innerText = `${totalItems} ${totalItems === 1 ? 'item' : 'itens'}`;
+        }
+
+        function scrollToCheckout() {
+            if(cart.length > 0) {
+                document.getElementById('checkout-section').style.display = 'block';
+                document.getElementById('checkout-section').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert('O seu carrinho está vazio! Selecione algum item acima.');
+            }
+        }
+
+        function copyPixKey() {
+            const keyText = document.getElementById('pix-key').innerText;
+            navigator.clipboard.writeText(keyText).then(() => {
+                alert('Chave PIX copiada para o seu teclado! 🔑');
+            });
+        }
+
+        function finalizeOrder() {
+            const nameInput = document.getElementById('user-name').value.trim();
+            if (!nameInput) {
+                alert('Por favor, informe seu nome ou nickname antes de finalizar.');
+                return;
+            }
+
+            if (cart.length === 0) return;
+
+            let message = `*🏮 NOVO PEDIDO - HUA CHENG SHOP 🏮*\n\n`;
+            message += `👤 *Cliente:* ${nameInput}\n`;
+            message += `---------------------------------------\n`;
+            
+            let total = 0;
+            cart.forEach(item => {
+                message += `▪️ ${item.title} (x${item.quantity}) - R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}\n`;
+                total += item.price * item.quantity;
+            });
+            
+            message += `---------------------------------------\n`;
+            message += ` 💰 *Valor Total:* R$ ${total.toFixed(2).replace('.', ',')}\n\n`;
+            message += `✨ *Estou enviando o comprovante em anexo!*`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const botPhoneNumber = '5521972640337'; 
+            
+            window.open(`https://api.whatsapp.com/send?phone=${botPhoneNumber}&text=${encodedMessage}`, '_blank');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+        });
+    </script>
+</body>
+</html>
